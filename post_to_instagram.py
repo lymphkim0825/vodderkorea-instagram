@@ -38,7 +38,8 @@ GRAPH_VERSION = "v21.0"
 GRAPH_BASE = f"https://graph.instagram.com/{GRAPH_VERSION}"
 
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
-QUEUE_DIR = os.path.join(REPO_ROOT, "queue")
+QUEUE_DIR_NAME = os.environ.get("QUEUE_DIR_NAME", "queue")  # 2026-12: 시리즈별 큐 분리 (queue=저널클럽 화·금 / queue_ans=자율신경계 월 / queue_blog=보더스쿨 블로그 수·목)
+QUEUE_DIR = os.path.join(REPO_ROOT, QUEUE_DIR_NAME)
 POSTED_DIR = os.path.join(REPO_ROOT, "posted")
 
 IMAGE_EXTS = (".jpg", ".jpeg")
@@ -73,7 +74,7 @@ def get_image_base_url(queue_name: str) -> str:
     if not repo:
         sys.exit("ERROR: IMAGE_BASE_URL 또는 GITHUB_REPOSITORY 환경변수가 필요합니다.")
     branch = os.environ.get("GITHUB_REF_NAME", "main")
-    return f"https://raw.githubusercontent.com/{repo}/{branch}/queue/{queue_name}"
+    return f"https://raw.githubusercontent.com/{repo}/{branch}/{QUEUE_DIR_NAME}/{queue_name}"
 
 
 def get_media_items(queue_name: str) -> list:
@@ -188,7 +189,7 @@ def mark_as_posted(queue_name: str, media_id: str):
     queue/<이름> 을 posted/ 로 옮겨서 정리해야 함).
     """
     os.makedirs(POSTED_DIR, exist_ok=True)
-    src = os.path.join("queue", queue_name)
+    src = os.path.join(QUEUE_DIR_NAME, queue_name)
     dst = os.path.join("posted", queue_name)
 
     run_git("config", "user.name", "github-actions[bot]")
